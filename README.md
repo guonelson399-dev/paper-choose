@@ -50,5 +50,3 @@ python -B scripts/manage.py pack --out PaperChoose_4.0.0.zip
 ```
 
 更多信息见[处理规则](SKILL.md)、[操作与记录格式](references/commands.md)、[语法和逻辑复核](references/grammar-logic.md)及[可选检测记录](references/quality-rounds.md)。
-
-界面参考用户提供的 [Unslop](https://heydamir.design/unslop) 设计方法，由 Damir Sokolovsky（@heydamir）创作，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可。此处针对双语校样、自主选择和离线工作重新设计。Paper Choose 是独立工具。
