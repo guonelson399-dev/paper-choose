@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.coverage*
+.pytest_cache/
+.ruff_cache/
+.venv/
+build/
+dist/
+work/
+outputs/
+*.zip
+*.pc-lock
+.paper-choose-managed.json
+.env
+.env.*

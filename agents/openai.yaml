@@ -1,0 +1,7 @@
+interface:
+  display_name: "Paper Choose"
+  short_description: "逐句对照原稿与 717 稿，首轮列出语法和逻辑问题，按已选清单精确纠错"
+  brand_color: "#0664D8"
+  default_prompt: "请用 $paper-choose 对照同版原稿和 717 改写稿，把所有确定语法错误列入首轮 P1，列出 P1、P2 和 Q，先别改正文。"
+policy:
+  allow_implicit_invocation: true
