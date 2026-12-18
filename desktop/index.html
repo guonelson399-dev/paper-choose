@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Paper Choose</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/app.css">
+<script defer src="/app.js"></script>
+<!-- Interface guided by Unslop by Damir Sokolovsky (@heydamir), CC BY 4.0.
+     https://heydamir.design/unslop · https://creativecommons.org/licenses/by/4.0/
+     Adapted for a paired manuscript workbench. -->
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="upload" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 14v4a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-4"/></symbol>
+<symbol id="doc" viewBox="0 0 24 24"><path d="M5 18.5V5.4A2.4 2.4 0 0 1 7.4 3h6.1L19 8.5v10a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 18.5Z"/><path d="M13 3.5v4A1.5 1.5 0 0 0 14.5 9h4M9 12h6m-6 3.5h4.5"/></symbol>
+<symbol id="pen" viewBox="0 0 24 24"><path d="M18 6V5.4A2.4 2.4 0 0 0 15.6 3H7.4A2.4 2.4 0 0 0 5 5.4v13.2A2.4 2.4 0 0 0 7.4 21H12M9 8h5m-5 3h3M13 16.5 19.5 10a1.8 1.8 0 1 1 2.5 2.5L15.5 19l-3.5.9Z"/></symbol>
+<symbol id="swap" viewBox="0 0 24 24"><path d="M4 8h15l-4-4M20 16H5l4 4"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+<symbol id="prevIcon" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="nextIcon" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="listIcon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2.5"/><path d="M15.5 8V6.5A2.5 2.5 0 0 0 13 4H6.5A2.5 2.5 0 0 0 4 6.5V13a2.5 2.5 0 0 0 2.5 2.5H8"/></symbol>
+</svg>
+<main>
+<section id="home" class="panel" aria-label="导入原稿和 717 改写稿">
+<header class="strip">
+ <button class="action" id="both"><svg><use href="#upload"/></svg>同时导入两稿</button>
+ <input type="file" id="files" accept=".md,.markdown,.txt,.docx" multiple hidden>
+ <span class="muted mini"><svg><use href="#lock"/></svg>仅在本机处理</span>
+</header>
+<div class="split" id="slots">
+ <section class="slot" data-which="0">
+  <div class="line"><h2>原稿</h2>
+   <div class="buttons"><button class="paste" data-which="0">粘贴</button><button class="remove round" aria-label="移除原稿" hidden><svg><use href="#close"/></svg></button></div>
+  </div>
+  <button class="pick" aria-label="选择原稿"><svg class="sheet"><use href="#doc"/></svg><span>选择原稿</span><small>或拖到这里</small></button>
+  <button class="loaded" aria-label="更换原稿" hidden><bdi class="filename"></bdi><span class="count"></span><span class="excerpt" dir="auto"></span></button>
+  <input class="single" type="file" accept=".md,.markdown,.txt,.docx" multiple hidden>
+ </section>
+ <section class="slot" data-which="1">
+  <div class="line"><h2>717 改写稿</h2>
+   <div class="buttons"><button class="paste" data-which="1">粘贴</button><button class="remove round" aria-label="移除 717 改写稿" hidden><svg><use href="#close"/></svg></button></div>
+  </div>
+  <button class="pick" aria-label="选择 717 改写稿"><svg class="sheet"><use href="#pen"/></svg><span>选择改写稿</span><small>或拖到这里</small></button>
+  <button class="loaded" aria-label="更换 717 改写稿" hidden><bdi class="filename"></bdi><span class="count"></span><span class="excerpt" dir="auto"></span></button>
+  <input class="single" type="file" accept=".md,.markdown,.txt,.docx" multiple hidden>
+ </section>
+ <button id="swapBtn" class="round" disabled title="交换两稿" aria-label="交换两稿"><svg><use href="#swap"/></svg></button>
+</div>
+<footer class="strip"><span id="types" class="muted">MD、TXT 或 DOCX</span><button id="start" class="primary" disabled>开始复核<svg><use href="#arrow"/></svg></button></footer>
+</section>
+
+<section id="review" class="panel" aria-label="复核结果" hidden>
+<header class="strip">
+ <div class="buttons">
+  <button id="back" aria-label="返回稿件"><svg><use href="#prevIcon"/></svg>稿件</button>
+  <span class="divider"></span>
+  <button id="drawerBtn" aria-controls="drawer" aria-expanded="false"><svg><use href="#listIcon"/></svg>清单</button>
+ </div>
+ <div class="segments" role="group" aria-label="选择整篇">
+  <button id="all1" aria-pressed="false">只选 P1</button>
+  <button id="all2" aria-pressed="false">只选 P2</button>
+  <button id="all" aria-pressed="false">P1 + P2</button>
+ </div>
+ <div class="buttons"><button id="clear" class="muted">清空</button><button id="save" class="primary" disabled>导出所选</button></div>
+</header>
+<aside id="drawer" hidden>
+ <div class="buttons"><input type="search" id="search" placeholder="搜索" aria-label="搜索清单">
+ <select id="filter" aria-label="筛选"><option value="any">全部</option><option value="P1">P1</option><option value="grammar">语法</option><option value="P2">P2</option><option value="Q">待核</option><option value="chosen">已选</option><option value="open">未选</option></select></div>
+ <div id="found" class="muted" aria-live="polite"></div><div id="rows"></div>
+</aside>
+<div id="summary" class="strip">
+ <button id="scope" aria-label="查看检查范围与全文差异"><span id="sourceMode"></span><svg><use href="#down"/></svg></button>
+ <span id="numbers" class="muted"></span>
+</div>
+<div class="split" id="comparison">
+ <div class="pane"><h2>原稿</h2><div id="evidence" class="prose" dir="auto"></div></div>
+ <div class="pane"><h2 id="rightTitle">717 改写稿</h2><div id="proposed" class="prose"></div></div>
+</div>
+<div id="reason"></div>
+<footer class="strip" id="controls">
+ <div class="buttons"><b id="itemId"></b><span id="category" class="muted"></span></div>
+ <nav aria-label="浏览建议">
+  <button id="prev" class="round" aria-label="上一项"><svg><use href="#prevIcon"/></svg></button>
+  <span id="position" aria-live="polite"></span>
+  <button id="next" class="round" aria-label="下一项"><svg><use href="#nextIcon"/></svg></button>
+ </nav>
+ <button id="accept" role="switch" aria-checked="false">采用<span class="knob"></span></button>
+ <span id="readonly" class="muted" hidden>只读</span>
+</footer>
+<div id="empty" hidden></div>
+</section>
+<div class="below" id="handoffRow" hidden>
+ <button class="action" id="handoff">交给当前 Codex 复核<svg><use href="#arrow"/></svg></button>
+ <button id="sync" hidden>读取复核清单</button>
+</div>
+<p id="notice" role="status" aria-live="polite"></p>
+</main>
+<dialog id="pasteBox" aria-labelledby="pasteTitle">
+ <header><h2 id="pasteTitle">粘贴</h2><button class="round dismiss" aria-label="取消"><svg><use href="#close"/></svg></button></header>
+ <textarea id="text" placeholder="在这里粘贴正文" spellcheck="false" aria-label="正文"></textarea>
+ <footer><button class="primary" id="confirmPaste">导入</button></footer>
+</dialog>
+<dialog id="info" aria-labelledby="infoTitle">
+ <header><h2 id="infoTitle"></h2><button class="round dismiss" aria-label="关闭"><svg><use href="#close"/></svg></button></header>
+ <div id="infoBody"></div>
+ <footer id="infoButtons"></footer>
+</dialog>
+<dialog id="working" aria-label="正在处理">
+ <div class="spinner"></div><p id="phase" aria-live="polite"></p>
+</dialog>
+</body>
+</html>
